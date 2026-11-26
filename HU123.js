@@ -203,5 +203,175 @@ document.addEventListener('DOMContentLoaded', () => {
             programarAlertaDiaria(horaString);
         }, tiempoRestanteMs);
     }
+
+    document.addEventListener("DOMContentLoaded", () => {
+  const searchForm = document.getElementById("ecoSearchForm");
+  const searchInput = document.getElementById("ecoSearchInput");
+  const clearBtn = document.getElementById("ecoClearBtn");
+  const voiceBtn = document.getElementById("ecoVoiceBtn");
+  const feedbackBox = document.getElementById("ecoFeedback");
+  const feedbackText = document.getElementById("ecoFeedbackText");
+  const cancelNavBtn = document.getElementById("ecoCancelNav");
+
+  let navTimeout = null;
+
+  // 1. Mapa predecible de intenciones -> destinos (Confianza)
+  const destinosEcoengy = [
+    {
+      nombre: "Consejos de Ahorro (HU001)",
+      destino: "#consejos",
+      palabrasClave: ["consejo", "consejos", "tip", "tips", "ahorro", "hu001", "recomendacion"]
+    },
+    {
+      nombre: "Calculadora de Estimación (HU002)",
+      destino: "#estimacion",
+      palabrasClave: ["estimacion", "estimar", "calcular", "calculadora", "consumo", "kwh", "hu002"]
+    },
+    {
+      nombre: "Checklist del Hogar (HU003)",
+      destino: "#checklist",
+      palabrasClave: ["checklist", "lista", "revision", "tareas", "hogar", "hu003"]
+    },
+    {
+      nombre: "Sobre Nosotros y Contacto",
+      destino: "nosotros.html",
+      palabrasClave: ["nosotros", "equipo", "contacto", "proyecto", "ods", "ods 7"]
+    }
+  ];
+
+  // Función auxiliar para normalizar texto (quita tildes y mayúsculas)
+  const normalizar = (texto) =>
+    texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+  // Mostrar mensajes claros al usuario
+  function mostrarFeedback(mensaje, esError = false, permitirCancelar = false) {
+    feedbackText.textContent = mensaje;
+    feedbackBox.classList.remove("hidden", "error");
+    if (esError) feedbackBox.classList.add("error");
+    cancelNavBtn.classList.toggle("hidden", !permitirCancelar);
+  }
+
+  function limpiarTodo() {
+    clearTimeout(navTimeout);
+    searchInput.value = "";
+    clearBtn.classList.add("hidden");
+    feedbackBox.classList.add("hidden");
+  }
+
+  // Procesar la búsqueda con transparencia antes de redirigir
+  function ejecutarBusqueda(consultaOriginal) {
+    clearTimeout(navTimeout);
+    const consulta = normalizar(consultaOriginal);
+
+    if (!consulta) {
+      mostrarFeedback("Escribe o di una palabra como 'consejos', 'calculadora' o 'checklist'.", true);
+      return;
+    }
+
+    const coincidencia = destinosEcoengy.find((item) =>
+      item.palabrasClave.some((clave) => consulta.includes(clave))
+    );
+
+    if (!coincidencia) {
+      // Confianza y Recuperación: no redirige al azar si no entiende
+      mostrarFeedback(
+        `No encontramos "${consultaOriginal}". Prueba con: Consejos, Calculadora o Checklist.`,
+        true,
+        false
+      );
+      return;
+    }
+
+    // Transparencia + Control: anuncia el destino y da 1.8s para cancelar
+    mostrarFeedback(
+      `Reconocido: "${consultaOriginal}" → Yendo a ${coincidencia.nombre}...`,
+      false,
+      true
+    );
+
+    navTimeout = setTimeout(() => {
+      feedbackBox.classList.add("hidden");
+      if (coincidencia.destino.startsWith("#")) {
+        const seccion = document.querySelector(coincidencia.destino);
+        if (seccion) {
+          seccion.scrollIntoView({ behavior: "smooth" });
+          seccion.focus({ preventScroll: true });
+        }
+      } else {
+        window.location.href = coincidencia.destino;
+      }
+    }, 1800);
+  }
+
+  // Eventos de texto y botones
+  searchInput.addEventListener("input", () => {
+    clearBtn.classList.toggle("hidden", searchInput.value.length === 0);
+  });
+
+  clearBtn.addEventListener("click", limpiarTodo);
+  cancelNavBtn.addEventListener("click", () => {
+    clearTimeout(navTimeout);
+    mostrarFeedback("Navegación cancelada. Puedes editar tu búsqueda.", false, false);
+  });
+
+  searchForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    ejecutarBusqueda(searchInput.value);
+  });
+
+  // 2. Interfaz emergente: Web Speech API con manejo robusto de errores
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    // Recuperación ante falta de soporte del navegador
+    voiceBtn.disabled = true;
+    voiceBtn.title = "Tu navegador no soporta búsqueda por voz. Usa el texto.";
+    voiceBtn.style.opacity = "0.4";
+  } else {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "es-ES"; // Adaptado al español
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    let escuchando = false;
+
+    voiceBtn.addEventListener("click", () => {
+      if (escuchando) {
+        recognition.stop();
+        return;
+      }
+      clearTimeout(navTimeout);
+      recognition.start();
+    });
+
+    recognition.onstart = () => {
+      escuchando = true;
+      voiceBtn.classList.add("listening");
+      mostrarFeedback("Escuchando... Di 'Consejos', 'Calculadora' o 'Checklist'.");
+    };
+
+    recognition.onresult = (event) => {
+      const transcripcion = event.results[0][0].transcript;
+      searchInput.value = transcripcion;
+      clearBtn.classList.remove("hidden");
+      ejecutarBusqueda(transcripcion);
+    };
+
+    recognition.onerror = (event) => {
+      let mensajeAmable = "No pudimos escucharte. Usa el cuadro de texto o los enlaces.";
+      if (event.error === "not-allowed") {
+        mensajeAmable = "Permiso de micrófono denegado. Puedes escribir tu búsqueda aquí arriba.";
+      } else if (event.error === "no-speech") {
+        mensajeAmable = "No detectamos voz. Intenta de nuevo o escribe lo que buscas.";
+      }
+      mostrarFeedback(mensajeAmable, true, false);
+    };
+
+    recognition.onend = () => {
+      escuchando = false;
+      voiceBtn.classList.remove("listening");
+    };
+  }
+});
     });
 });
