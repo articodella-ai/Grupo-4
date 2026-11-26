@@ -377,7 +377,51 @@
         <input type="submit" value="Enviar">
       </fieldset>
     </form>
+<!-- Botón flotante para abrir/cerrar el asistente (Control del usuario) -->
+<button type="button" id="ecoCopilotToggle" class="eco-copilot-fab" aria-expanded="false" aria-controls="ecoCopilotPanel">
+  <span class="fab-icon">⚡</span>
+  <span class="fab-label">Guía Ecoengy</span>
+</button>
 
+<!-- Panel del Asistente Contextual HAI -->
+<aside id="ecoCopilotPanel" class="eco-copilot-panel hidden" aria-label="Asistente de interpretación energética">
+  <div class="copilot-header">
+    <div>
+      <strong>Guía Inteligente ODS 7</strong>
+      <small id="copilotContextBadge">Contexto: Sin cálculo aún</small>
+    </div>
+    <div class="copilot-header-actions">
+      <button type="button" id="copilotResetBtn" class="btn-copilot-icon" title="Reiniciar conversación" aria-label="Reiniciar">↻</button>
+      <button type="button" id="ecoCopilotClose" class="btn-copilot-icon" title="Cerrar guía" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+
+  <!-- Área de mensajes -->
+  <div id="copilotMessages" class="copilot-messages" role="log" aria-live="polite">
+    <div class="msg msg-ai">
+      Hola 👋 Soy tu guía de ahorro. Calcula tu consumo o elige una pregunta rápida para decirte <strong>qué acción tomar primero</strong>.
+    </div>
+  </div>
+
+  <!-- Preguntas rápidas clicables -->
+  <div class="copilot-chips" aria-label="Preguntas rápidas sugeridas">
+    <button type="button" class="chip-question" data-query="interpretar">📊 ¿Qué significa mi resultado?</button>
+    <button type="button" class="chip-question" data-query="prioridad">🎯 ¿Qué hago primero?</button>
+    <button type="button" class="chip-question" data-query="descanso">🌙 Checklist de descanso</button>
+  </div>
+
+  <!-- Campo breve de consulta -->
+  <form id="copilotForm" class="copilot-input-area">
+    <input 
+      type="text" 
+      id="copilotInput" 
+      placeholder="Escribe: prioridad, consumo, checklist..." 
+      aria-label="Consulta rápida al asistente"
+      autocomplete="off"
+    >
+    <button type="submit" class="btn-copilot-send">Enviar</button>
+  </form>
+</aside>
     <h3>Nuestros contactos son los que puede ver acá:</h3>
     <p>
       <a href="https://www.facebook.com/">Facebook</a> |
