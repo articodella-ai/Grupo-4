@@ -375,3 +375,100 @@ document.addEventListener('DOMContentLoaded', () => {
 });
     });
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const filterButtons = document.querySelectorAll(".filter-chip");
+  const cards = document.querySelectorAll(".eco-card");
+  const statusBar = document.getElementById("filterStatus");
+  const statusText = document.getElementById("filterStatusText");
+  const resetBtn = document.getElementById("resetFilterBtn");
+
+  // 1. Filtrado transparente con recuperación ante vista vacía
+  function aplicarFiltro(categoria) {
+    let visibles = 0;
+
+    filterButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === categoria);
+    });
+
+    cards.forEach((card) => {
+      const categoriasCard = card.dataset.category || "";
+      const coincide = categoria === "todos" || categoriasCard.includes(categoria);
+      card.classList.toggle("hidden", !coincide);
+      if (coincide) visibles++;
+    });
+
+    // Transparencia y recuperación: informa cuántas tarjetas hay o permite restablecer
+    if (visibles === 0) {
+      statusText.textContent = "No hay tarjetas disponibles para este filtro.";
+      statusBar.classList.remove("hidden");
+    } else if (categoria !== "todos") {
+      statusText.textContent = `Mostrando ${visibles} tarjeta(s) filtradas por "${categoria.toUpperCase()}".`;
+      statusBar.classList.remove("hidden");
+    } else {
+      statusBar.classList.add("hidden");
+    }
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => aplicarFiltro(btn.dataset.filter));
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => aplicarFiltro("todos"));
+  }
+
+  // 2. Control del usuario: Abrir/cerrar detalles bajo demanda
+  document.querySelectorAll(".btn-toggle-detail").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.target;
+      const extraBox = document.getElementById(targetId);
+      if (!extraBox) return;
+
+      const estaOculto = extraBox.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", String(!estaOculto));
+      btn.textContent = estaOculto ? "+ Ver más detalle" : "− Ocultar detalle";
+    });
+  });
+
+  // 3. Interfaz multimodal ligera: Lectura rápida en voz alta (Web Speech Synthesis)
+  const speakButtons = document.querySelectorAll(".btn-speak");
+
+  if (!("speechSynthesis" in window)) {
+    // Recuperación limpia si el navegador no soporta síntesis de voz
+    speakButtons.forEach((btn) => btn.classList.add("hidden"));
+  } else {
+    speakButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".eco-card");
+        const yaEstabaHablando = btn.classList.contains("speaking");
+
+        // Detener cualquier lectura previa
+        window.speechSynthesis.cancel();
+        speakButtons.forEach((b) => b.classList.remove("speaking"));
+
+        // Si el usuario volvió a pulsar el mismo botón, se detiene (Control)
+        if (yaEstabaHablando) return;
+
+        const titulo = card.querySelector(".card-title").textContent;
+        const puntos = Array.from(card.querySelectorAll(".card-bullets li"))
+          .map((li) => li.textContent)
+          .join(". ");
+
+        const locucion = new SpeechSynthesisUtterance(`${titulo}. ${puntos}`);
+        locucion.lang = "es-ES";
+        locucion.rate = 1.0;
+
+        locucion.onstart = () => btn.classList.add("speaking");
+        locucion.onend = () => btn.classList.remove("speaking");
+        locucion.onerror = () => {
+          btn.classList.remove("speaking");
+          statusText.textContent = "No se pudo reproducir el audio, pero puedes leer la tarjeta normalmente.";
+          statusBar.classList.remove("hidden");
+        };
+
+        window.speechSynthesis.speak(locucion);
+      });
+    });
+  }
+});
