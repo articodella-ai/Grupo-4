@@ -157,7 +157,95 @@
         <p>— <strong>Luis Mendoza</strong>, Ingeniero en Energías Renovables</p>
       </article>
     </section>
+<section id="guia-energia" class="eco-section" aria-labelledby="titulo-guia">
+  <div class="eco-section-header">
+    <div>
+      <span class="eco-badge">ODS 7 • Guía Rápida</span>
+      <h2 id="titulo-guia">Ahorro energético en palabras simples</h2>
+      <p class="eco-subtitle">Filtra por tu interés o despliega solo los detalles que necesites.</p>
+    </div>
 
+    <!-- Control del usuario: Filtro interactivo por tema -->
+    <div class="eco-filter-bar" role="group" aria-label="Filtrar tarjetas por tema">
+      <button type="button" class="filter-chip active" data-filter="todos">Todos</button>
+      <button type="button" class="filter-chip" data-filter="hogar">🏠 Hogar</button>
+      <button type="button" class="filter-chip" data-filter="estudiantes">🎓 Estudiantes</button>
+      <button type="button" class="filter-chip" data-filter="ods7">🌱 Impacto ODS 7</button>
+    </div>
+  </div>
+
+  <!-- Estado de recuperación ante errores / filtro vacío -->
+  <div id="filterStatus" class="eco-status-bar hidden" role="status">
+    <span id="filterStatusText"></span>
+    <button type="button" id="resetFilterBtn" class="btn-reset">Ver todas las tarjetas</button>
+  </div>
+
+  <!-- Cuadrícula de tarjetas escaneables -->
+  <div class="eco-cards-grid" id="ecoCardsGrid">
+    
+    <!-- Tarjeta 1 -->
+    <article class="eco-card" data-category="hogar">
+      <div class="card-top">
+        <span class="card-tag tag-hogar">🏠 Hogar • Iluminación</span>
+        <button type="button" class="btn-speak" aria-label="Escuchar resumen de iluminación" title="Escuchar tarjeta">🔊</button>
+      </div>
+      <h3 class="card-title">Cambia a focos LED y aprovecha la luz natural</h3>
+      <ul class="card-bullets">
+        <li>Consumen hasta <strong>80% menos</strong> electricidad que los focos tradicionales.</li>
+        <li>Duran hasta 15 veces más, reduciendo gastos de reemplazo.</li>
+        <li>Abre cortinas durante el día antes de encender lámparas.</li>
+      </ul>
+      <div class="card-extra hidden" id="extra-1">
+        <p><strong>Dato técnico:</strong> Un foco incandescente de 60W equivale a uno LED de 9W con la misma luminosidad (lúmenes), pero sin generar calor innecesario.</p>
+      </div>
+      <button type="button" class="btn-toggle-detail" data-target="extra-1" aria-expanded="false">
+        + Ver dato técnico
+      </button>
+    </article>
+
+    <!-- Tarjeta 2 -->
+    <article class="eco-card" data-category="hogar estudiantes">
+      <div class="card-top">
+        <span class="card-tag tag-consumo">🔌 Hogar y Estudio • Consumo Fantasma</span>
+        <button type="button" class="btn-speak" aria-label="Escuchar resumen de consumo fantasma" title="Escuchar tarjeta">🔊</button>
+      </div>
+      <h3 class="card-title">Desconecta cargadores y equipos en modo espera</h3>
+      <ul class="card-bullets">
+        <li>Los equipos apagados pero enchufados siguen consumiendo energía (<em>stand-by</em>).</li>
+        <li>Representa entre el <strong>5% y 10%</strong> de tu recibo mensual.</li>
+        <li>Usa regletas con interruptor para apagar todo con un clic.</li>
+      </ul>
+      <div class="card-extra hidden" id="extra-2">
+        <p><strong>Ejemplo práctico:</strong> Televisores, microondas, consolas y cargadores de laptop consumen energía las 24 horas si permanecen conectados.</p>
+      </div>
+      <button type="button" class="btn-toggle-detail" data-target="extra-2" aria-expanded="false">
+        + Ver ejemplo práctico
+      </button>
+    </article>
+
+    <!-- Tarjeta 3 -->
+    <article class="eco-card" data-category="ods7 estudiantes">
+      <div class="card-top">
+        <span class="card-tag tag-ods">🌱 ODS 7 • Energía Limpia</span>
+        <button type="button" class="btn-speak" aria-label="Escuchar resumen de ODS 7" title="Escuchar tarjeta">🔊</button>
+      </div>
+      <h3 class="card-title">¿Por qué importa tu ahorro para el ODS 7?</h3>
+      <ul class="card-bullets">
+        <li>Busca garantizar energía <strong>asequible, fiable y moderna</strong> para todos.</li>
+        <li>Reducir la demanda evita sobrecargas y disminuye emisiones de CO₂.</li>
+        <li>Pequeños hábitos diarios multiplican el impacto en tu comunidad.</li>
+      </ul>
+      <div class="card-extra hidden" id="extra-3">
+        <p><strong>Meta 7.3 de la ONU:</strong> Duplicar la tasa mundial de mejora de la eficiencia energética de aquí a 2030 mediante acciones cotidianas y tecnología accesible.</p>
+      </div>
+      <button type="button" class="btn-toggle-detail" data-target="extra-3" aria-expanded="false">
+        + Ver meta oficial ONU
+      </button>
+    </article>
+
+  </div>
+</section>
+    
     <hr>
 
     <!-- HU001: RECOMENDACIONES PERSONALIZADAS -->
