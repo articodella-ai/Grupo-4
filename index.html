@@ -9,25 +9,42 @@ content="width=device-width, initial-scale=1.0">
 </head>
 <body>
 <!-- ENCABEZADO -->
-<header id="inicio">
-<!-- Reemplazar por el logotipo del equipo -->
- <img src="ecoengylog.jpg" 
-        alt="LogoTSD" width="100"/>
+<header class="eco-header">
+  <div class="eco-brand">
+    <img src="Imagenes/ecoengylog.jpg" alt="Logo Ecoengy" class="eco-logo">
+    <span class="eco-title">Ecoengy <small>ODS 7</small></span>
+  </div>
 
+  <!-- Navegación limpia y jerarquizada (sin referencias internas como "Semana 11") -->
+  <nav class="eco-nav" aria-label="Navegación principal">
+    <a href="#inicio" class="nav-link">Inicio</a>
+    <a href="#consejos" class="nav-link">Consejos</a>
+    <a href="#estimacion" class="nav-link">Calculadora</a>
+    <a href="#checklist" class="nav-link">Checklist</a>
+    <a href="nosotros.html" class="nav-link nav-cta">Nosotros</a>
+  </nav>
 
-<h1>Ecoengy</h1>
-<p>Eslogan relacionado con el ODS</p>
-<!-- MENÚ HORIZONTAL SIN DESPLEGABLE -->
-<nav aria-label="Navegación principal">
-<a href="#inicio">Inicio</a> |
-<a href="#nosotros">Quiénes somos</a> |
-<a href="#Servicios">Servicios</a> |
-UPC - HCI for UX Design - 2026 – Semana 11
-<a href="#proyectos">Proyectos</a> |
-<a href="#galeria">Galería</a> |
-<a href="#testimonios">Testimonios</a> |
-<a href="#Contacto">Contáctanos</a>
-<a href="#checklist-descanso"> Check-List de descanso</a></nav>
+  <!-- Buscador rápido híbrido (Texto + Voz) -->
+  <div class="eco-search-wrapper">
+    <form id="ecoSearchForm" class="eco-search-box" role="search">
+      <input 
+        type="text" 
+        id="ecoSearchInput" 
+        placeholder="Buscar: consejos, ahorro, checklist..." 
+        aria-label="Buscar sección en Ecoengy"
+        autocomplete="off"
+      >
+      <button type="button" id="ecoClearBtn" class="btn-icon hidden" title="Limpiar búsqueda" aria-label="Limpiar">✕</button>
+      <button type="button" id="ecoVoiceBtn" class="btn-icon btn-voice" title="Buscar por voz" aria-label="Activar búsqueda por voz">🎤</button>
+      <button type="submit" class="btn-search">Ir</button>
+    </form>
+
+    <!-- Panel de Transparencia y Recuperación de Errores -->
+    <div id="ecoFeedback" class="eco-feedback hidden" role="status" aria-live="polite">
+      <span id="ecoFeedbackText"></span>
+      <button type="button" id="ecoCancelNav" class="btn-link hidden">Cancelar</button>
+    </div>
+  </div>
 </header>
 <hr>
 
